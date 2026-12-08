@@ -83,3 +83,61 @@ KW51_ARCHIVE=/tmp/kw51/trackedmodes.zip python -m unittest discover -s tests -v
 python kw51.py --archive /tmp/kw51/trackedmodes.zip --output /tmp/kw51/results
 git diff --check
 ```
+
+## Phase 2 · Piecewise temperature and thermal lag
+
+Run from the repository root with the same archive and Python environment as
+Phase 1:
+
+```text
+python kw51_phase2.py --archive data/trackedmodes.zip
+```
+
+The Phase 1 training period supplies four expanding-window validation folds.
+Validation starts at 40%, 55%, 70%, and 85% of its hourly grid. Each validation
+block ends where the next begins, and the final block ends at the original
+holdout boundary. The original pre-retrofit holdout, retrofit, and post-retrofit
+periods are used only after model selection and refitting.
+
+Each mode compares three ordinary least squares models:
+
+- Linear temperature correction, using the same model form as Phase 1.
+- Continuous piecewise linear correction with a single knot at the median of
+  the temperature observations in the corresponding fit window.
+- Linear correction using current temperature and temperature six hours earlier.
+  Six hours is a fixed exploratory choice. The lag uses the hourly grid.
+
+All candidates fit and score on identical rows with observed frequency,
+current temperature, and six-hour-lagged temperature. This controls for
+missing-data differences and changes the sample relative to Phase 1.
+The lowest pooled validation RMSE selects the model per mode. The winning
+model and matched linear comparator are refitted on all eligible training
+rows. Evaluation reports all matched rows and the subset within the observed
+training range of each temperature predictor used by the winning model.
+The range check is marginal for each predictor. Input coverage and prediction
+errors may vary across periods.
+
+Outputs in `results/phase2` include fold boundaries, per-fold and pooled
+validation metrics, fitted coefficients, period-level metrics and coverage,
+median residual shifts relative to the pre-retrofit holdout, and a Mode 6 plot.
+
+### Reference results
+
+Piecewise regression won on pooled RMSE for seven modes, thermal lag for four,
+and linear for three. For Mode 6, the piecewise model's pooled validation
+RMSE was 0.008307 Hz versus 0.008347 Hz for the matched linear model, a
+difference of about 0.5%. On the in-range pre-retrofit holdout (993 matched
+observations), RMSE fell from 0.004993 to 0.004482 Hz. Residual correlation with
+current temperature moved from +0.570 to +0.019 on that holdout, while the
+absolute correlation was higher for the piecewise model on pooled validation
+residuals (0.406 versus 0.236).
+
+| Mode 6 in-range comparison | Matched linear | Piecewise |
+| --- | ---: | ---: |
+| Median shift during retrofit vs pre-retrofit holdout (Hz) | +0.03423 | +0.02834 |
+| Median shift after retrofit vs pre-retrofit holdout (Hz) | +0.06158 | +0.06273 |
+
+The post-retrofit shift persists under this temperature correction. These
+are descriptive comparisons. The intervention periods were already examined
+in Phase 1, so a future confirmatory test would need independent data. Neither
+phase estimates false-alarm rates or detection delay.
