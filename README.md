@@ -141,3 +141,43 @@ The post-retrofit shift persists under this temperature correction. These
 are descriptive comparisons. The intervention periods were already examined
 in Phase 1, so a future confirmatory test would need independent data. Neither
 phase estimates false-alarm rates or detection delay.
+
+## Phase 3 · Mode 6 alert replay
+
+With the archive at `data/trackedmodes.zip`, run these commands from the
+repository root in Windows PowerShell with the project environment selected:
+
+```powershell
+$env:KW51_ARCHIVE = 'data/trackedmodes.zip'
+python -m unittest discover -s tests -v
+python kw51_phase2.py --archive $env:KW51_ARCHIVE
+python kw51_phase3.py --archive $env:KW51_ARCHIVE
+```
+
+Phase 3 compares the matched linear model with the Phase 2 winner for Mode 6.
+It uses only matched observations within the fitting range, with thresholds
+calibrated separately for each model. The threshold is the 95th percentile of
+absolute out-of-fold daily medians from the training period. Each full calendar
+day ends at 23:00 archive time and requires at least six observations.
+An alert starts after two consecutive daily medians exceed the threshold
+in the same direction. A missing or below-threshold day breaks the run.
+Alert state carries across period boundaries.
+
+The reference run calibrated on 98 days per model. The thresholds were
+0.014870 Hz for linear and 0.014961 Hz for piecewise. Both models produced
+the same aggregate replay outcomes:
+
+| Period | Evaluable days / full days | Alert starts | Alert-active days |
+| --- | ---: | ---: | ---: |
+| Pre-retrofit holdout | 45 / 45 | 0 | 0 |
+| Retrofit | 106 / 136 | 8 | 60 |
+| Post-retrofit | 108 / 110 | 1 | 107 |
+
+The first alert started on 28 June 2019, 44 calendar days after the recorded
+retrofit start. This is a retrospective, single-mode comparison on a campaign
+already inspected in Phases 1 and 2. Timing is relative to the documented
+intervention date. Detection delay from the actual shift onset and prospective
+false-alarm performance remain unmeasured.
+
+Outputs in `results/phase3` are `alert_summary.csv`, `daily_replay.csv`,
+and `phase3_mode06.png`.
