@@ -4,7 +4,7 @@
 
 Can a baseline fitted before an intervention explain temperature-related modal frequency variation on later pre-intervention dates? How do residuals from that fixed baseline behave during and after the retrofit?
 
-This experiment supports the FOURIER DC9 application at Politecnico di Torino. It extends Shuaib Olalekan Yusuf's Z24 progressive-damage thesis toward a separate problem in long-term monitoring. KW51 provides tracked modes across environmental variation and a documented strengthening intervention. The project treats the intervention as a change in the monitored structural configuration.
+This project investigates environmental compensation and structural condition monitoring in long-term bridge monitoring systems. It extends previous research on explainable deep learning for structural health monitoring using the Z24 bridge benchmark toward the distinct challenge of environmental variability and structural interventions. The KW51 railway bridge dataset provides tracked modal properties across varying environmental conditions and a documented strengthening intervention. It extends Shuaib Olalekan Yusuf's Z24 progressive-damage thesis toward a separate problem in long-term monitoring. KW51 provides tracked modes across environmental variation and a documented strengthening intervention. The project treats the intervention as a change in the monitored structural configuration.
 
 ## Data and provenance
 
